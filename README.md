@@ -34,6 +34,16 @@ This project was built as a web development internship assignment for Meterline.
 
 _Add application screenshots here._
 
+
+### Dashboard
+![TokenWise Dashboard](public/screenshots/dashboard.png)
+
+### Cost Optimization
+![Cost Optimization Results](public/screenshots/cost-optimization.png)
+
+### Shared Cost Report
+![Shared Cost Report](public/screenshots/shared-report.png)
+
 Recommended screenshots:
 - Main cost optimizer dashboard
 - Workload configuration form
