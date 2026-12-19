@@ -1,36 +1,248 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenWise — LLM Cost Optimizer
+
+TokenWise is a web application that helps teams estimate their Large Language Model (LLM) spending, compare model costs, and identify potential savings through model selection, prompt caching, batch processing, and hypothetical committed-capacity discounts.
+
+The project was built as a web development internship assignment for Meterline.
+
+## Features
+
+- **Multi-provider model catalogue:** Compare models from OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.
+- **Workload management:** Configure multiple workloads with request volume, input/output tokens, task type, quality preference, cacheable traffic, and batch-eligible traffic.
+- **Cost estimation:** Calculate estimated monthly and annual costs using the model catalogue's listed prices.
+- **Model recommendations:** Compare eligible production models and identify lower-cost alternatives.
+- **Cost-aware model selection:** Estimate costs using the lowest-priced eligible production model for a workload.
+- **Optimization estimates:** Account for cacheable and batch-eligible traffic without stacking overlapping discounts.
+- **Commitment scenario simulator:** Explore hypothetical additional savings from a configurable commitment discount.
+- **Natural-language workload intake:** Parse workload descriptions into structured fields, with manual editing available.
+- **Shareable reports:** Generate report URLs with social preview metadata.
+- **Lead capture:** Save consultation requests in Supabase and send email notifications through Resend.
+- **Input validation and rate limiting:** Validate lead submissions, apply a honeypot field, and enforce a submission limit.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js 16 | Application framework |
+| React 19 | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS 4 | Styling |
+| Supabase | Database and report/lead storage |
+| Resend | Lead notification emails |
+| Vitest | Unit testing |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- A Supabase project
+- A Resend account for email notifications
+
+### 1. Clone the repository
+
+```bash
+git clone <your-public-github-repository-url>
+cd tokenwise
+```
+
+Replace the repository URL with the actual public GitHub URL.
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root.
+
+Add the following variables:
+
+```env
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+
+LEAD_RATE_LIMIT_SECRET=
+
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+LEAD_NOTIFICATION_EMAIL=
+
+NEXT_PUBLIC_SITE_URL=
+```
+
+Fill in the values using your own Supabase, Resend, and deployment configuration.
+
+**Security:**
+- Never commit `.env.local` or expose secret keys in client-side code.
+- Keep the Supabase secret key and Resend API key on the server.
+- Use a strong, private value for `LEAD_RATE_LIMIT_SECRET`.
+- Configure `NEXT_PUBLIC_SITE_URL` with the deployed application's public URL when deploying.
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the Vitest test suite |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+tokenwise/
+├── app/
+│   ├── api/
+│   │   ├── leads/
+│   │   └── reports/
+│   ├── reports/
+│   │   └── [id]/
+│   ├── page.tsx
+│   └── layout.tsx
+├── src/
+│   ├── components/
+│   └── lib/
+│       ├── commitment.ts
+│       ├── cost-engine.ts
+│       ├── models.ts
+│       ├── recommendations.ts
+│       ├── routing.ts
+│       ├── supabase.ts
+│       └── workload-parser.ts
+├── tests/
+├── public/
+├── .env.local
+├── package.json
+└── README.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Some supporting configuration and files are omitted from this overview.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cost Calculation
 
-## Deploy on Vercel
+TokenWise estimates monthly costs using:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Monthly request volume
+- Average input tokens per request
+- Average output tokens per request
+- Model input and output prices
+- Cacheable input traffic
+- Batch-eligible traffic
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Token prices are represented in USD per million tokens.
+
+The calculator compares baseline pricing with eligible optimized pricing. When cached and batch-eligible traffic overlap, it uses the cheaper applicable rate rather than stacking both discounts.
+
+Annual estimates are calculated by multiplying estimated monthly amounts by 12.
+
+### Important assumptions
+
+These results are estimates, not guaranteed provider invoices.
+
+- Actual usage and provider billing may differ.
+- Cache eligibility and batch pricing depend on provider-specific requirements.
+- The current calculator does not model every provider-specific pricing condition.
+- DeepSeek off-peak pricing is not dynamically applied; the current estimate uses peak rates.
+- Gemini pricing thresholds and other special conditions may affect actual costs.
+- Model recommendations are based on catalogue pricing and configured quality tiers, not independent benchmark testing or verified quality equivalence.
+
+## Model Recommendations and Routing
+
+TokenWise compares eligible production models according to the selected quality tier and estimated cost.
+
+The cost-aware model selection feature chooses the lowest-cost eligible production model for a workload.
+
+It is a planning estimate. It does not:
+- Route live production API requests.
+- Split traffic between multiple models.
+- Benchmark model responses.
+- Guarantee equivalent output quality.
+
+## Commitment Scenario Simulator
+
+The commitment simulator applies a hypothetical discount to the already-optimized workload spend.
+
+It displays additional estimated savings and the resulting effective savings percentage.
+
+This is a scenario-planning tool, not an actual provider commitment offer. Real committed-use arrangements may have eligibility requirements, minimum spending commitments, contract terms, and provider-specific pricing.
+
+## Natural-Language Intake
+
+Users can describe a workload in natural language and TokenWise attempts to extract structured workload details.
+
+The current implementation uses a deterministic, rule-based parser. It does not call an external LLM API. Users can review and edit parsed fields manually.
+
+## Reports and Lead Capture
+
+### Shareable reports
+
+Reports are stored in Supabase and can be accessed through their generated report URLs.
+
+Report pages include Open Graph and Twitter metadata for link previews.
+
+Anyone with a public report URL may be able to view that report. Do not include confidential business information in shared reports.
+
+### Lead capture
+
+Lead submissions are validated by the server and stored in Supabase. Email notifications are sent through Resend when email configuration is available.
+
+The lead endpoint includes input limits, a honeypot field, and rate limiting.
+
+For production, configure trusted proxy IP handling and verify a domain with Resend before using a production sender address.
+
+## Testing
+
+Run:
+
+```bash
+npm test
+```
+
+Run the production build:
+
+```bash
+npm run build
+```
+
+Run lint checks:
+
+```bash
+npm run lint
+```
+
+The current verified local test suite contains 42 passing tests across five test files.
+
+## Current Limitations
+
+- Natural-language parsing is rule-based, not LLM-powered.
+- Model recommendations do not establish benchmark-verified quality equivalence.
+- Cost-aware selection is not live API traffic routing.
+- Commitment discounts are hypothetical and do not represent actual provider contracts.
+- Some provider-specific pricing rules are not yet modeled dynamically.
+- Production deployment and production environment configuration must be verified separately.
+
+## Future Improvements
+
+- Add optional LLM-powered workload extraction with schema validation and manual fallback.
+- Expand provider-specific pricing and billing rules.
+- Add benchmark-informed model suitability recommendations.
+- Introduce real traffic routing and usage monitoring.
+- Add more integration and end-to-end tests.
+- Improve deployment monitoring and operational security.
+
+## License
+
+This project was created for an internship assignment. Add a license before redistributing it as an open-source project.
