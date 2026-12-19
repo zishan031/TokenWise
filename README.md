@@ -2,21 +2,21 @@
 
 TokenWise is a web application that helps teams estimate their Large Language Model (LLM) spending, compare model costs, and identify potential savings through model selection, prompt caching, batch processing, and hypothetical committed-capacity discounts.
 
-The project was built as a web development internship assignment for Meterline.
+This project was built as a web development internship assignment for Meterline.
 
 ## Features
 
 - **Multi-provider model catalogue:** Compare models from OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.
 - **Workload management:** Configure multiple workloads with request volume, input/output tokens, task type, quality preference, cacheable traffic, and batch-eligible traffic.
-- **Cost estimation:** Calculate estimated monthly and annual costs using the model catalogue's listed prices.
+- **Cost estimation:** Calculate estimated monthly and annual costs using listed model prices.
 - **Model recommendations:** Compare eligible production models and identify lower-cost alternatives.
 - **Cost-aware model selection:** Estimate costs using the lowest-priced eligible production model for a workload.
 - **Optimization estimates:** Account for cacheable and batch-eligible traffic without stacking overlapping discounts.
 - **Commitment scenario simulator:** Explore hypothetical additional savings from a configurable commitment discount.
-- **Natural-language workload intake:** Parse workload descriptions into structured fields, with manual editing available.
+- **Natural-language workload intake:** Parse workload descriptions into structured fields using a deterministic rule-based parser, with manual editing available.
 - **Shareable reports:** Generate report URLs with social preview metadata.
 - **Lead capture:** Save consultation requests in Supabase and send email notifications through Resend.
-- **Input validation and rate limiting:** Validate lead submissions, apply a honeypot field, and enforce a submission limit.
+- **Input validation and rate limiting:** Validate lead submissions, apply a honeypot field, and enforce submission limits.
 
 ## Tech Stack
 
@@ -29,6 +29,22 @@ The project was built as a web development internship assignment for Meterline.
 | Supabase | Database and report/lead storage |
 | Resend | Lead notification emails |
 | Vitest | Unit testing |
+
+## Screenshots
+
+_Add application screenshots here._
+
+Recommended screenshots:
+- Main cost optimizer dashboard
+- Workload configuration form
+- Cost comparison and optimization results
+
+## Demo
+
+- **Live application:** Not deployed yet.
+- **Demo video:** Not available yet.
+
+These links will be updated when a public deployment and demonstration are available.
 
 ## Getting Started
 
@@ -43,11 +59,9 @@ The project was built as a web development internship assignment for Meterline.
 ### 1. Clone the repository
 
 ```bash
-git clone <your-public-github-repository-url>
-cd tokenwise
+git clone https://github.com/zishan031/TokenWise.git
+cd TokenWise
 ```
-
-Replace the repository URL with the actual public GitHub URL.
 
 ### 2. Install dependencies
 
@@ -104,29 +118,31 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```text
 tokenwise/
-├── app/
-│   ├── api/
-│   │   ├── leads/
-│   │   └── reports/
-│   ├── reports/
-│   │   └── [id]/
-│   ├── page.tsx
-│   └── layout.tsx
-├── src/
-│   ├── components/
-│   └── lib/
-│       ├── commitment.ts
-│       ├── cost-engine.ts
-│       ├── models.ts
-│       ├── recommendations.ts
-│       ├── routing.ts
-│       ├── supabase.ts
-│       └── workload-parser.ts
-├── tests/
-├── public/
-├── .env.local
-├── package.json
-└── README.md
+â”œâ”€â”€ .github/
+â”‚   â””â”€â”€ workflows/
+â”‚       â””â”€â”€ ci.yml
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ api/
+â”‚   â”‚   â”œâ”€â”€ leads/
+â”‚   â”‚   â””â”€â”€ reports/
+â”‚   â”œâ”€â”€ reports/
+â”‚   â”‚   â””â”€â”€ [id]/
+â”‚   â”œâ”€â”€ page.tsx
+â”‚   â””â”€â”€ layout.tsx
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ components/
+â”‚   â””â”€â”€ lib/
+â”‚       â”œâ”€â”€ commitment.ts
+â”‚       â”œâ”€â”€ cost-engine.ts
+â”‚       â”œâ”€â”€ models.ts
+â”‚       â”œâ”€â”€ recommendations.ts
+â”‚       â”œâ”€â”€ routing.ts
+â”‚       â”œâ”€â”€ supabase.ts
+â”‚       â””â”€â”€ workload-parser.ts
+â”œâ”€â”€ tests/
+â”œâ”€â”€ public/
+â”œâ”€â”€ package.json
+â””â”€â”€ README.md
 ```
 
 Some supporting configuration and files are omitted from this overview.
@@ -166,6 +182,7 @@ TokenWise compares eligible production models according to the selected quality 
 The cost-aware model selection feature chooses the lowest-cost eligible production model for a workload.
 
 It is a planning estimate. It does not:
+
 - Route live production API requests.
 - Split traffic between multiple models.
 - Benchmark model responses.
@@ -205,7 +222,7 @@ For production, configure trusted proxy IP handling and verify a domain with Res
 
 ## Testing
 
-Run:
+Run the test suite:
 
 ```bash
 npm test
@@ -223,7 +240,17 @@ Run lint checks:
 npm run lint
 ```
 
-The current verified local test suite contains 42 passing tests across five test files.
+The currently verified local test suite contains 42 passing tests across five test files. Test results should be reverified against the final submitted commit.
+
+## Continuous Integration
+
+GitHub Actions is configured to run:
+
+- ESLint
+- Vitest
+- Next.js production build
+
+The workflow runs on pushes and pull requests to the configured branches.
 
 ## Current Limitations
 
